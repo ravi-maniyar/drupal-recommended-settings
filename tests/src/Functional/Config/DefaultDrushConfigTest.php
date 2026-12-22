@@ -12,6 +12,7 @@ use Drush\Config\DrushConfig;
  *
  * @covers \Acquia\Drupal\RecommendedSettings\Config\DefaultDrushConfig
  */
+#[\PHPUnit\Framework\Attributes\RequiresMethod(\Drush\Config\DrushConfig::class, 'get')]
 class DefaultDrushConfigTest extends FunctionalTestBase {
 
   /**

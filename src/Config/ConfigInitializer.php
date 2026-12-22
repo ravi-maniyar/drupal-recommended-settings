@@ -5,7 +5,6 @@ namespace Acquia\Drupal\RecommendedSettings\Config;
 use Acquia\Drupal\RecommendedSettings\Helpers\EnvironmentDetector;
 use Consolidation\Config\ConfigInterface;
 use Consolidation\Config\Loader\YamlConfigLoader;
-use Drush\Config\DrushConfig;
 use Symfony\Component\Console\Input\InputInterface;
 
 /**
@@ -18,7 +17,7 @@ class ConfigInitializer {
   /**
    * Config.
    */
-  protected DrushConfig $config;
+  protected ConfigInterface $config;
 
   /**
    * Loader.
@@ -43,7 +42,7 @@ class ConfigInitializer {
   /**
    * ConfigInitializer constructor.
    *
-   * @param \Consolidation\Config\ConfigInterface|\Drush\Config\DrushConfig $config
+   * @param \Consolidation\Config\ConfigInterface $config
    *   The config object.
    * @param \Symfony\Component\Console\Input\InputInterface|null $input
    *   An input object or null.
@@ -147,7 +146,7 @@ class ConfigInitializer {
    * @param array[] $data
    *   An array of data.
    */
-  public function addConfig(array $data): DrushConfig {
+  public function addConfig(array $data): ConfigInterface {
     $this->processor->add($data);
     return $this->config;
   }
@@ -170,7 +169,7 @@ class ConfigInitializer {
   /**
    * Process config.
    */
-  public function processConfig(): DrushConfig {
+  public function processConfig(): ConfigInterface {
     $this->config->replace($this->processor->export());
     return $this->config;
   }

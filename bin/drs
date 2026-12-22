@@ -1,0 +1,14 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Acquia\Drupal\RecommendedSettings\Command\HashSaltCommand;
+use Acquia\Drupal\RecommendedSettings\Command\InitSettingsCommand;
+use Symfony\Component\Console\Application;
+
+require $GLOBALS['_composer_autoload_path'] ?? dirname(__DIR__) . '/vendor/autoload.php';
+
+$application = new Application('Drupal Recommended Settings');
+$application->addCommands([new InitSettingsCommand(), new HashSaltCommand()]);
+exit($application->run());

@@ -1,0 +1,13 @@
+services:
+  drs.init_settings:
+    class: Acquia\Drupal\RecommendedSettings\Command\InitSettingsCommand
+    tags:
+      - { name: console.command }
+  drs.hash_salt:
+    class: Acquia\Drupal\RecommendedSettings\Command\HashSaltCommand
+    tags:
+      - { name: console.command }
+  drs.site_install:
+    class: Acquia\Drupal\RecommendedSettings\Event\SiteInstallSubscriber
+    tags:
+      - { name: event_subscriber }

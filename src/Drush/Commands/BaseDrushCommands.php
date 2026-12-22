@@ -5,63 +5,38 @@ declare(strict_types=1);
 namespace Acquia\Drupal\RecommendedSettings\Drush\Commands;
 
 use Acquia\Drupal\RecommendedSettings\Common\IO;
+use Acquia\Drupal\RecommendedSettings\Common\SiteUriTrait;
 use Acquia\Drupal\RecommendedSettings\Config\ConfigInitializer;
-use Acquia\Drupal\RecommendedSettings\Drush\Traits\SiteUriTrait;
 use Acquia\Drupal\RecommendedSettings\Robo\Config\ConfigAwareTrait;
-use Acquia\Drupal\RecommendedSettings\Robo\Tasks\LoadTasks;
 use Acquia\Drupal\RecommendedSettings\Settings;
 use Consolidation\AnnotatedCommand\Hooks\HookManager;
 use Drush\Attributes as Cli;
 use Drush\Commands\DrushCommands;
 use Drush\Drush;
-use League\Container\Container;
 use League\Container\ContainerAwareInterface;
 use League\Container\ContainerAwareTrait;
 use League\Container\DefinitionContainerInterface;
-use Psr\Log\LoggerAwareInterface;
-use Robo\Collection\CollectionBuilder;
-use Robo\Contract\BuilderAwareInterface;
-use Robo\Contract\ConfigAwareInterface;
-use Robo\LoadAllTasks;
-use Robo\Robo;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Process\Process;
 
 /**
  * A Base Drush command.
  */
-class BaseDrushCommands extends DrushCommands implements ConfigAwareInterface, LoggerAwareInterface, BuilderAwareInterface, ContainerAwareInterface {
+class BaseDrushCommands extends DrushCommands implements ContainerAwareInterface {
 
   use ContainerAwareTrait;
-  use LoadAllTasks;
   use ConfigAwareTrait;
-  use LoadTasks;
   use IO;
   use SiteUriTrait;
 
   /**
    * Creates commands before Drupal is bootstrapped.
-   *
-   * Drush 14 no longer provides Robo's container and collection builder.
    */
   public static function createEarly(DefinitionContainerInterface $container): static {
     $command = new static();
     $command->setContainer($container);
     $command->setConfig($container->get('config'));
 
-    $task_container = $container;
-    if (!$container->has('collectionBuilder')) {
-      $task_container = new Container();
-      Robo::configureContainer(
-        $task_container,
-        Robo::createDefaultApplication(),
-        $command->getConfig(),
-        $container->get('input'),
-        $container->get('output'),
-      );
-      Robo::finalizeContainer($task_container);
-    }
-    $command->setBuilder(CollectionBuilder::create($task_container, $command));
     return $command;
   }
 

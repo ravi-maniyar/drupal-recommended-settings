@@ -128,9 +128,18 @@ final class CopyOperation extends BaseOperation implements ConfigAwareInterface 
    */
   private function resolvePlaceholderContent(string $source): string {
     $config = $this->getConfig();
-    $config_resolver = new ConfigResolver($config);
     $source_content = $this->getFilesystem()->readFile($source);
-    return $config_resolver->resolve($source_content);
+    // Database options are PHP string literals in the bundled local template.
+    // Substitute them once, preserving quotes, backslashes and dollar signs.
+    if ($source === $config->get('drs.root') . '/settings/site/default.local.settings.php') {
+      $values = [];
+      foreach (['database', 'username', 'password', 'host', 'port'] as $key) {
+        $value = $config->get("drupal.db.$key");
+        $values["'\${drupal.db.$key}'"] = var_export((string) $value, TRUE);
+      }
+      return strtr($source_content, $values);
+    }
+    return (new ConfigResolver($config))->resolve($source_content);
   }
 
   /**

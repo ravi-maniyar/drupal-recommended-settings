@@ -12,9 +12,9 @@ use Acquia\Drupal\RecommendedSettings\Filesystem\FilesystemInterface;
 use Acquia\Drupal\RecommendedSettings\Filesystem\Operation\FileOperationHandler;
 use Consolidation\AnnotatedCommand\Events\CustomEventAwareInterface;
 use Consolidation\AnnotatedCommand\Events\CustomEventAwareTrait;
+use Consolidation\Config\Config;
 use Consolidation\Config\ConfigAwareTrait;
 use Consolidation\Config\ConfigInterface;
-use Robo\Config\Config;
 
 /**
  * Core class of the plugin.
@@ -75,6 +75,15 @@ DRS_REQUIRE;
       );
     }
     $this->fileSystem = new Filesystem();
+  }
+
+  /**
+   * Builds settings with the project's defaults and site-specific overrides.
+   */
+  public static function forSite(string $root, string $site = 'default'): self {
+    $settings = new self();
+    $settings->initializeConfig($root, $site);
+    return $settings;
   }
 
   /**
@@ -205,13 +214,6 @@ DRS_REQUIRE;
 
   /**
    * Initializes the config object.
-   *
-   * We need to initialize the config object for backward compatibility, as the
-   * constructor is accepting the arguments in 1.1.3 and below versions, but it
-   * will cause an error in 1.2.0 and above versions.
-   *
-   * @todo Remove this method in 1.2.0 and above versions, as the constructor
-   *   will not accept any arguments.
    *
    * @param string $drupal_root
    *   The path to drupal webroot directory.

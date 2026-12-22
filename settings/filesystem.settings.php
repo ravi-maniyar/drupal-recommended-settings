@@ -31,13 +31,6 @@ if ($is_acsf_env && $acsf_db_name) {
   $settings['file_private_path'] = EnvironmentDetector::getAhFilesRoot() . "/sites/g/files-private/$acsf_db_name";
 }
 elseif (EnvironmentDetector::isAhEnv()) {
-  // Acquia cloud file paths.
-  /**
-   * Site path.
-   *
-   * @var string $site_path
-   * This is always set and exposed by the Drupal Kernel.
-   */
-    // phpcs:ignore
-    $settings['file_private_path'] = EnvironmentDetector::getAhFilesRoot() . "/sites/" . EnvironmentDetector::getSiteName($site_path) . "/files-private";
+  // The Drupal kernel provides $site_path.
+  $settings['file_private_path'] = EnvironmentDetector::getAhFilesRoot() . "/sites/" . EnvironmentDetector::getSiteName($site_path) . "/files-private";
 }

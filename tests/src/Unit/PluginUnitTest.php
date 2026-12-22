@@ -96,6 +96,22 @@ class PluginUnitTest extends FunctionalTestBase {
   }
 
   /**
+   * Plugin updates run the standalone entry point with an explicit web root.
+   */
+  public function testUpdateRunsStandaloneCommand(): void {
+    $plugin = $this->getMockBuilder(Plugin::class)->onlyMethods(['executeCommand'])->getMock();
+    $plugin->activate($this->composer, $this->io);
+    $package = $this->composer->getPackage();
+    $operation = new UpdateOperation($package, $package);
+    $repository = $this->createMock(RepositoryInterface::class);
+    $plugin->onPostPackageEvent(new PackageEvent('update', $this->composer, $this->io, FALSE, $repository, [], $operation));
+    $plugin->expects($this->once())->method('executeCommand')
+      ->with('%s settings --root=%s', [$this->getProjectRoot() . '/vendor/bin/drs', $this->getProjectRoot() . '/docroot'], TRUE)
+      ->willReturn(TRUE);
+    $plugin->onPostCmdEvent();
+  }
+
+  /**
    * Test to get drupal root.
    */
   public function testGetDrupalRoot(): void {
@@ -139,7 +155,7 @@ class PluginUnitTest extends FunctionalTestBase {
     $this->plugin->onPostPackageEvent($package_event);
     $method = $this->getReflectionMethod(Plugin::class, "getSettingsPackage");
     $package_name = $method->invokeArgs($this->plugin, [$operation]);
-    $this->assertNull($package_name);
+    $this->assertSame($operation->getTargetPackage(), $package_name);
 
     // Assert when any other package is installed.
     $package = new RootPackage("acquia/blt", "14.0", "14.0.0");

@@ -15,14 +15,20 @@ jobs:
           - php: '8.1'
             drush: '^12'
             phpunit: '^10'
+          - php: '8.2'
+            drush: '^12'
+            phpunit: '^10'
           - php: '8.3'
             drush: '^13'
             phpunit: '^11'
+          - php: '8.4'
+            drush: '^13'
+            phpunit: '^11'
           - php: '8.5'
             drush: '^13'
             phpunit: '^11'
           - php: '8.5'
-            drush: '^14'
+            drush: '^15'
             phpunit: '^11'
     name: PHP ${{ matrix.php }} / Drush ${{ matrix.drush }}
     steps:
@@ -44,7 +50,13 @@ jobs:
           --with='phpunit/phpunit:${{ matrix.phpunit }}'
 
       - name: Check PHP syntax
-        run: find src settings tests -name '*.php' -print0 | xargs -0 -n1 php -l
+        run: |
+          php -l bin/drs
+          find src settings tests -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Check Acquia coding standards
+        if: matrix.drush == '^15'
+        run: vendor/bin/phpcs --runtime-set testVersion 8.1-
 
       - name: Run tests
         run: vendor/bin/phpunit

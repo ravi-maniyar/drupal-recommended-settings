@@ -15,6 +15,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  *
  * @covers \Acquia\Drupal\RecommendedSettings\Robo\Tasks\DrushTask
  */
+#[\PHPUnit\Framework\Attributes\RequiresMethod(\Drush\Config\DrushConfig::class, 'get')]
 class DrushTaskTest extends CommandsTestBase {
   use LoadTasks;
   use LoadAllTasks;

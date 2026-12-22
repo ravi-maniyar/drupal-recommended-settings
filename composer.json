@@ -21,16 +21,21 @@
     "require": {
         "php": ">=8.1",
         "composer-plugin-api": "^2",
+        "composer-runtime-api": "^2.2",
         "acquia/drupal-environment-detector": "^1.5.3",
+        "consolidation/annotated-command": "^4.8.1",
         "consolidation/config": "^2 || ^3",
-        "consolidation/robo": "^4 || ^5",
-        "drush/drush": "^12 || ^13 || ^14",
-        "grasmash/yaml-expander": "^3.0",
-        "loophp/phposinfo": "^1.7.1"
+        "drush/drush": "^12 || ^13 || ^14 || ^15",
+        "grasmash/yaml-expander": "^3.0 || ^4.0",
+        "loophp/phposinfo": "^1.7.1",
+        "symfony/console": "^6.4 || ^7.0 || ^8.0",
+        "symfony/event-dispatcher": "^6.4 || ^7.0 || ^8.0",
+        "symfony/filesystem": "^6.4 || ^7.0 || ^8.0"
     },
     "require-dev": {
         "acquia/coding-standards": "^3.0",
         "composer/composer": "^2.2",
+        "consolidation/robo": "^4 || ^5",
         "dealerdirect/phpcodesniffer-composer-installer": "^1.0.0",
         "ergebnis/composer-normalize": "^2.30.2",
         "phpro/grumphp-shim": "^2.2",
@@ -44,7 +49,10 @@
     "autoload": {
         "psr-4": {
             "Acquia\\Drupal\\RecommendedSettings\\": "src/"
-        }
+        },
+        "files": [
+            "src/register.php"
+        ]
     },
     "autoload-dev": {
         "psr-4": {
@@ -58,7 +66,15 @@
             "phpro/grumphp-shim": true
         }
     },
+    "bin": [
+        "bin/drs"
+    ],
     "extra": {
-        "class": "Acquia\\Drupal\\RecommendedSettings\\Plugin"
+        "class": "Acquia\\Drupal\\RecommendedSettings\\Plugin",
+        "drush": {
+            "services": {
+                "drush.services.yml": "^15"
+            }
+        }
     }
 }

@@ -8,6 +8,7 @@ use Acquia\Drupal\RecommendedSettings\Tests\CommandsTestBase;
 use Robo\Collection\CollectionBuilder;
 use Robo\LoadAllTasks;
 
+#[\PHPUnit\Framework\Attributes\RequiresMethod(\Drush\Config\DrushConfig::class, 'get')]
 class LoadTasksTest extends CommandsTestBase {
   use LoadAllTasks;
   use LoadTasks;

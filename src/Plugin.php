@@ -102,12 +102,11 @@ class Plugin implements PluginInterface, EventSubscriberInterface {
   public function onPostCmdEvent(): void {
     // Only install the template files, if the drupal-recommended-settings
     // plugin is installed, with drupal project.
-    if ($this->settingsPackage && $this->getDrupalRoot() && !$this->bltUpdated) {
+    if ($this->settingsPackage && !$this->bltUpdated && ($root = $this->getDrupalRoot())) {
       $vendor_dir = $this->composer->getConfig()->get('vendor-dir');
-      $this->executeCommand(
-        $vendor_dir . "/bin/drush drs:init:settings", [],
-        TRUE
-      );
+      if (!$this->executeCommand('%s settings --root=%s', [$vendor_dir . '/bin/drs', $root], TRUE)) {
+        throw new \RuntimeException('Unable to generate recommended Drupal settings.');
+      }
     }
   }
 
@@ -125,7 +124,8 @@ class Plugin implements PluginInterface, EventSubscriberInterface {
       $package = $operation->getPackage();
     }
     elseif ($operation instanceof UpdateOperation && $operation->getTargetPackage() instanceof PackageInterface) {
-      $this->bltUpdated = ($operation->getTargetPackage()->getName() == "acquia/blt");
+      $package = $operation->getTargetPackage();
+      $this->bltUpdated = $this->bltUpdated || $package->getName() === 'acquia/blt';
     }
     if (isset($package) && $package instanceof PackageInterface && $package->getName() == "acquia/drupal-recommended-settings") {
       return $package;

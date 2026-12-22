@@ -12,6 +12,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \Acquia\Drupal\RecommendedSettings\Robo\Config\ConfigAwareTrait
  */
+#[\PHPUnit\Framework\Attributes\RequiresMethod(\Drush\Config\DrushConfig::class, 'get')]
 class ConfigAwareTraitTest extends TestCase {
 
   use ConfigAwareTrait;

@@ -2,7 +2,7 @@
 
 namespace Acquia\Drupal\RecommendedSettings\Tests\Functional\Drush\Commands;
 
-use Acquia\Drupal\RecommendedSettings\Config\DefaultConfig;
+use Acquia\Drupal\RecommendedSettings\Config\DefaultDrushConfig;
 use Acquia\Drupal\RecommendedSettings\Drush\Commands\SettingsDrushCommands;
 use Consolidation\AnnotatedCommand\Hooks\HookManager;
 use League\Container\Container;
@@ -13,6 +13,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
 /**
  * Tests commands with the services available before Drupal bootstraps.
  */
+#[\PHPUnit\Framework\Attributes\RequiresMethod(\Drush\Config\DrushConfig::class, 'get')]
 class SettingsDrushCommandsTest extends TestCase {
 
   /**
@@ -21,7 +22,8 @@ class SettingsDrushCommandsTest extends TestCase {
   public function testHashSaltWithEarlyContainer(): void {
     $directory = sys_get_temp_dir() . '/drs-command-' . bin2hex(random_bytes(8));
     mkdir($directory);
-    $config = new DefaultConfig($directory . '/docroot');
+    $config = new DefaultDrushConfig();
+    $config->set('repo.root', $directory);
     $output = new BufferedOutput();
     $input = new StringInput('');
     $input->setInteractive(FALSE);

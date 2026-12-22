@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Acquia\Drupal\RecommendedSettings\Drush\Commands;
 
-use Acquia\Drupal\RecommendedSettings\Common\RandomString;
+use Acquia\Drupal\RecommendedSettings\Common\HashSaltGenerator;
 use Acquia\Drupal\RecommendedSettings\Exceptions\SettingsException;
 use Consolidation\AnnotatedCommand\Hooks\HookManager;
 use Drush\Attributes as Cli;
 use Drush\Boot\DrupalBootLevels;
-use Robo\ResultData;
+use Symfony\Component\Console\Command\Command;
 
 /**
  * The DRS Drush commands.
@@ -75,9 +75,9 @@ class SettingsDrushCommands extends BaseDrushCommands {
           $this->io()->writeln($e->getTraceAsString());
         }
       }
-      return ResultData::EXITCODE_ERROR;
+      return Command::FAILURE;
     }
-    return ResultData::EXITCODE_OK;
+    return Command::SUCCESS;
   }
 
   /**
@@ -92,29 +92,19 @@ class SettingsDrushCommands extends BaseDrushCommands {
    * Writes a hash salt to ${repo.root}/salt.txt if one does not exist.
    */
   #[CLI\Hook(type: HookManager::POST_COMMAND_HOOK, target: self::SETTINGS_COMMAND)]
-  public function postInitSettings(int $status = ResultData::EXITCODE_OK): int {
-    if (!$status) {
-      $hash_salt_file = $this->getConfigValue('repo.root') . '/salt.txt';
-      if (!file_exists($hash_salt_file)) {
-        $this->say("Generating hash salt...");
-        $result = $this->taskWriteToFile($hash_salt_file)
-          ->line(RandomString::string(55))
-          ->run();
-
-        if (!$result->wasSuccessful()) {
-          $this->print(
-            sprintf("Unable to write hash salt at `%s`.", $hash_salt_file), "error",
-          );
-        }
-
-        return $result->getExitCode();
-      }
-      else {
-        $this->print("Hash salt already exists.", "notice");
-      }
-      return ResultData::EXITCODE_OK;
+  public function postInitSettings(int $status = Command::SUCCESS): int {
+    if ($status !== Command::SUCCESS) {
+      return Command::FAILURE;
     }
-    return ResultData::EXITCODE_ERROR;
+    try {
+      $created = (new HashSaltGenerator())->generate($this->getConfigValue('repo.root'));
+      $this->print($created ? 'Hash salt generated.' : 'Hash salt already exists.', 'notice');
+      return Command::SUCCESS;
+    }
+    catch (SettingsException $e) {
+      $this->print($e->getMessage(), 'error');
+      return Command::FAILURE;
+    }
   }
 
 }

@@ -3,11 +3,12 @@
 namespace Acquia\Drupal\RecommendedSettings\Config;
 
 use Acquia\Drupal\RecommendedSettings\Settings;
+use Consolidation\Config\Config;
 
 /**
  * The configuration for settings.
  */
-class DefaultConfig extends DefaultDrushConfig {
+class DefaultConfig extends Config {
 
   /**
    * Config Constructor.

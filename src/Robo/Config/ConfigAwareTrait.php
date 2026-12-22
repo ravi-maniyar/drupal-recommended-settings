@@ -3,16 +3,16 @@
 namespace Acquia\Drupal\RecommendedSettings\Robo\Config;
 
 use Acquia\Drupal\RecommendedSettings\Config\DefaultDrushConfig;
-use Drush\Config\ConfigAwareTrait as DrushConfigAwareTrait;
+use Consolidation\Config\ConfigAwareTrait as BaseConfigAwareTrait;
 use Drush\Config\DrushConfig;
 
 /**
- * Adds custom methods to DrushConfigAwareTrait.
+ * Adds custom methods to BaseConfigAwareTrait.
  */
 trait ConfigAwareTrait {
 
-  use DrushConfigAwareTrait {
-    DrushConfigAwareTrait::getConfig as parentDrushGetConfig;
+  use BaseConfigAwareTrait {
+    BaseConfigAwareTrait::getConfig as parentGetBaseConfig;
   }
 
   /**
@@ -20,7 +20,7 @@ trait ConfigAwareTrait {
    */
   public function getConfig(): DrushConfig {
     if (!$this->config instanceof DefaultDrushConfig) {
-      $this->config = new DefaultDrushConfig($this->parentDrushGetConfig());
+      $this->config = new DefaultDrushConfig($this->parentGetBaseConfig());
     }
     return $this->config;
   }

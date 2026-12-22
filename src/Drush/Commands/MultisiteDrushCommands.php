@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Acquia\Drupal\RecommendedSettings\Drush\Commands;
 
-use Acquia\Drupal\RecommendedSettings\Exceptions\SettingsException;
-use Acquia\Drupal\RecommendedSettings\Helpers\EnvironmentDetector;
+use Acquia\Drupal\RecommendedSettings\Common\MultisiteSetup;
+use Acquia\Drupal\RecommendedSettings\Event\SiteInstallSubscriber;
 use Consolidation\AnnotatedCommand\CommandData;
 use Consolidation\AnnotatedCommand\Events\CustomEventAwareInterface;
 use Consolidation\AnnotatedCommand\Events\CustomEventAwareTrait;
@@ -13,7 +13,9 @@ use Consolidation\AnnotatedCommand\Hooks\HookManager;
 use Drupal\Core\Database\Database;
 use Drush\Attributes as CLI;
 use Drush\Boot\DrupalBootLevels;
+use Drush\Commands\core\SiteInstallCommand;
 use Drush\Drush;
+use League\Container\DefinitionContainerInterface;
 
 /**
  * A Drush command to generate settings.php for Multisite.
@@ -23,6 +25,16 @@ class MultisiteDrushCommands extends BaseDrushCommands implements CustomEventAwa
 
   const VALIDATE_GENERATE_SETTINGS = 'validate-generate-settings';
   const POST_GENERATE_SETTINGS = 'post-generate-settings';
+
+  /**
+   * Drush 14's Symfony installer no longer runs annotated validation hooks.
+   */
+  public static function createEarly(DefinitionContainerInterface $container): static {
+    if (class_exists(SiteInstallCommand::class)) {
+      $container->get('eventDispatcher')->addSubscriber(new SiteInstallSubscriber());
+    }
+    return parent::createEarly($container);
+  }
 
   /**
    * Execute code before pre-validate site:install.
@@ -40,37 +52,8 @@ class MultisiteDrushCommands extends BaseDrushCommands implements CustomEventAwa
       // hence remove the database connection if site is other than default.
       if (($sitesSubdir && "sites/$sitesSubdir" !== $bootstrapManager->bootstrap()->confpath())) {
         Database::removeConnection('default');
-        $db = [
-          'database' => 'drupal',
-          'username' => 'drupal',
-          'password' => 'drupal',
-          'host' => 'localhost',
-          'port' => '3306',
-        ];
-        $dbSpec = [
-          "drupal" => ["db" => $db],
-        ];
-
-        $options = $commandData->options();
-        // Db url is not present then ask for db credentials.
-        if (!($options['db-url'])) {
-          if (EnvironmentDetector::isLocalEnv()) {
-            $db = $this->askDbCredentials($sitesSubdir, $db);
-            $dbSpec["drupal"]["db"] = $db;
-          }
-          $commandData->input()->setOption("db-url",
-            "mysql://" . $db['username'] . ":" . $db['password'] . "@" . $db['host'] . ":" . $db['port'] . "/" . $db['database']
-          );
-        }
-        $settings = $this->buildSettings();
-        try {
-          // Generate settings files with db specs.
-          $settings->generate($dbSpec);
-          $this->postGenerateSettings($commandData);
-        }
-        catch (SettingsException $e) {
-          $this->io()->error($e->getMessage());
-        }
+        (new MultisiteSetup())->prepare($this->buildSettings(), $commandData->input(), $this->io());
+        $this->postGenerateSettings($commandData);
       }
     }
   }
@@ -101,30 +84,6 @@ class MultisiteDrushCommands extends BaseDrushCommands implements CustomEventAwa
       $handler($commandData);
       $this->debugCommand($handler);
     }
-  }
-
-  /**
-   * Get local database specs.
-   *
-   * @param string $site_name
-   *   The site name.
-   * @param string[] $default_credentials
-   *   The default db credentials.
-   *
-   * @return string[]
-   *   The database specs.
-   */
-  private function askDbCredentials(string $site_name, array $default_credentials): array {
-    $shouldAsk = $this->io()->confirm(dt("Would you like to configure the local database credentials?"));
-    $credentials = $default_credentials;
-    if ($shouldAsk) {
-      $credentials['database'] = $this->io()->ask("Local database name", $site_name);
-      $credentials['username'] = $this->io()->ask("Local database user", $credentials['username']);
-      $credentials['password'] = $this->io()->ask("Local database password", $credentials['password']);
-      $credentials['host'] = $this->io()->ask("Local database host", $credentials['host']);
-      $credentials['port'] = $this->io()->ask("Local database port", $credentials['port']);
-    }
-    return $credentials;
   }
 
   /**
